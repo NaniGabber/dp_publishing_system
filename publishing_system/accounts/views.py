@@ -1,47 +1,40 @@
-from django.shortcuts import render, redirect
+from django.http import (
+    FileResponse,
+    Http404,
+    HttpRequest,
+    HttpResponse,
+    HttpResponseBase,
+)
+from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.models import User
-from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
-from django.utils.encoding import force_bytes, force_str
+from django.contrib.auth import get_user_model
+from django.utils.http import urlsafe_base64_decode
+from django.utils.encoding import force_str
 from django.contrib.auth.tokens import default_token_generator
-from django.template.loader import render_to_string
-from django.core.mail import send_mail
-from django.contrib.sites.shortcuts import get_current_site
-from publishing_system import settings
 from .forms import UserRegistrationForm, UserUpdateForm, ProfileUpdateForm
 
+User = get_user_model()
 
-def register(request):
+
+def register(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
-            user = form.save(commit=False)
-            user.is_active = False
-            user.save()
-
-            current_site = get_current_site(request)
-            subject = "Registration confirmation"
-            message = render_to_string(
-                "accounts/activation_email.html",
-                {
-                    "user": user,
-                    "domain": current_site.domain,
-                    "uid": urlsafe_base64_encode(force_bytes(user.pk)),
-                    "token": default_token_generator.make_token(user),
-                },
-            )
-            send_mail(subject, message, settings.EMAIL_HOST_USER, [user.email])
-
-            messages.info(request, "We've send a confirmation list to your email")
-            print("message") #FIXME
-            return redirect("product_view")
+            form.save()
+            return redirect("login")
     else:
         form = UserRegistrationForm()
-    return render(request, "accounts/register.html", {"form": form})
+    return render(request, "registration/register.html", {"form": form})
 
 
-def activate(request, uidb64, token):
+@login_required
+def home(request: HttpRequest) -> HttpResponse:
+    return render(request, "home.html")
+
+
+def activate(request: HttpRequest, uidb64: str, token: str) -> HttpResponse:
     try:
         uid = force_str(urlsafe_base64_decode(uidb64))
         user = User.objects.get(pk=uid)
@@ -52,21 +45,23 @@ def activate(request, uidb64, token):
         user.is_active = True
         user.save()
         messages.success(request, "Your account has been activated! Now, you can login")
-        return redirect("two_factor:login")
+        return redirect("login")
     else:
         messages.error(request, "Invalid or expired activation link.")
         return redirect("register")
 
 
 @login_required
-def profile(request):
+def profile(request: HttpRequest) -> HttpResponse:
+    assert request.user.is_authenticated
+    profile = request.user.profile
     if request.method == "POST":
         u_form = UserUpdateForm(request.POST, instance=request.user)
         p_form = ProfileUpdateForm(
             request.POST,
             request.FILES,
-            instance=request.user.profile,
-            initial={"password": ""}
+            instance=profile,
+            initial={"password": ""},
         )
 
         if u_form.is_valid() and p_form.is_valid():
@@ -76,9 +71,32 @@ def profile(request):
             return redirect("profile")
     else:
         u_form = UserUpdateForm(instance=request.user)
-        p_form = ProfileUpdateForm(instance=request.user.profile)
+        p_form = ProfileUpdateForm(instance=profile)
 
-    return render(request, "accounts/profile.html", {
-        "u_form": u_form,
-        "p_form": p_form,
-    })
+    return render(
+        request,
+        "accounts/profile.html",
+        {
+            "u_form": u_form,
+            "p_form": p_form,
+            "avatar_url": (
+                reverse("profile_avatar")
+                if profile.avatar.name
+                and profile.avatar.storage.exists(profile.avatar.name)
+                else None
+            ),
+        },
+    )
+
+
+@login_required
+def profile_avatar(request: HttpRequest) -> HttpResponseBase:
+    assert request.user.is_authenticated
+    avatar = request.user.profile.avatar
+    if not avatar.name or not avatar.storage.exists(avatar.name):
+        raise Http404("No profile photo is available.")
+    return FileResponse(
+        avatar.open("rb"),
+        as_attachment=False,
+        filename=avatar.name,
+    )

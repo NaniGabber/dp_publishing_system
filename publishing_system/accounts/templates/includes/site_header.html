@@ -1,0 +1,56 @@
+<div class="site-announcement">
+    <div class="wrap announcement-content">
+        <span class="announcement-tag">IEAS Editorial Portal</span>
+        <span>Innovations in Engineering and Applied Sciences</span>
+    </div>
+</div>
+<header class="site-header">
+    <div class="wrap nav">
+        {% if request.user.is_authenticated %}
+            <a class="brand" href="{% url 'submission_list' %}" aria-label="IEAS editorial workspace">
+        {% else %}
+            <a class="brand" href="https://jieas.org/index.htm" aria-label="IEAS journal website">
+        {% endif %}
+                <span class="brand-name">IEAS<span>.</span></span>
+                <span class="brand-caption">INNOVATIONS IN ENGINEERING<br>AND APPLIED SCIENCES</span>
+            </a>
+        <input
+            class="site-nav-toggle"
+            type="checkbox"
+            id="site-nav-toggle"
+            aria-label="Toggle main navigation"
+            aria-controls="site-links"
+        >
+        <label class="menu-toggle" for="site-nav-toggle">
+            <span></span><span></span><span></span>
+            <span class="menu-label">Menu</span>
+        </label>
+        <nav class="site-links" id="site-links" aria-label="Main navigation">
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'submission_list' %}">Submissions</a>
+                <a href="{% url 'review_assignments' %}">Review invitations</a>
+                <a href="{% url 'published_issues' %}">Issues</a>
+                <a class="cta" href="{% url 'submission_create' %}">Submit a Paper</a>
+                <details class="account-menu">
+                    <summary>{{ request.user.username }}</summary>
+                    <div class="account-menu-panel">
+                        <a href="{% url 'profile' %}">Profile</a>
+                        <a href="{% url 'personal_data_export' %}">Download my data</a>
+                        <a href="{% url 'privacy_erasure_request' %}">Privacy request</a>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit">Log out</button>
+                        </form>
+                    </div>
+                </details>
+            {% else %}
+                <a href="https://jieas.org/about.htm">About</a>
+                <a href="{% url 'published_issues' %}">Issues</a>
+                <a href="https://jieas.org/participants.htm">Participants</a>
+                <a href="https://jieas.org/contact.htm">Contact</a>
+                <a href="{% url 'login' %}">Log in</a>
+                <a class="cta" href="{% url 'register' %}">Submit a Paper</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
