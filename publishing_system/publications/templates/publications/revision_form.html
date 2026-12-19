@@ -1,0 +1,14 @@
+{% extends "publications/base.html" %}
+
+{% block title %}Submit a revision{% endblock %}
+
+{% block content %}
+<h1>Submit a revised manuscript</h1>
+<p>{{ submission.title }}</p>
+<p>Document properties and archive metadata are removed automatically. This does not remove names or identifying information from manuscript text, comments, or tracked changes, so check the document before uploading for double-blind review. Rewriting a PDF invalidates embedded digital signatures.</p>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Submit revision</button>
+</form>
+{% endblock %}

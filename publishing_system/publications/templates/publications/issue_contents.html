@@ -1,0 +1,24 @@
+{% extends "publications/base.html" %}
+
+{% block title %}Issue contents{% endblock %}
+
+{% block content %}
+<h1>Volume {{ issue.volume.number }}, issue {{ issue.number }}</h1>
+<p>Status: {{ issue.get_status_display }}</p>
+<h2>Current contents</h2>
+<ol>
+    {% for placement in placements %}
+        <li>{{ placement.submission.title }}</li>
+    {% empty %}
+        <li>No articles have been placed in this issue.</li>
+    {% endfor %}
+</ol>
+{% if issue.status != "PUBLISHED" and issue.status != "ARCHIVED" %}
+<h2>Add or move an accepted submission</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save placement</button>
+</form>
+{% endif %}
+{% endblock %}

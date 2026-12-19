@@ -1,0 +1,6 @@
+You are invited to review a manuscript for {{ journal.name }}.
+
+Sign in or create an account with this email address, then open the invitation:
+{{ invitation_url }}
+
+Review deadline: {{ due_at|date:"Y-m-d H:i T" }}

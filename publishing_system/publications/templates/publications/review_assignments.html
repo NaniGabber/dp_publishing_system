@@ -1,0 +1,21 @@
+{% extends "publications/base.html" %}
+
+{% block title %}Review invitations{% endblock %}
+
+{% block content %}
+<h1>Review invitations</h1>
+<ul>
+    {% for assignment in assignments %}
+        <li>
+            {{ assignment.revision.submission.journal.name }} —
+            {{ assignment.get_status_display }} —
+            due {{ assignment.due_at|date:"Y-m-d H:i" }}
+            {% if assignment.status == "ACCEPTED" %}
+                <a href="{% url 'review_submit' assignment.pk %}">Write review</a>
+            {% endif %}
+        </li>
+    {% empty %}
+        <li>No review invitations.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

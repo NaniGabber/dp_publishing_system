@@ -1,0 +1,18 @@
+{% extends "publications/base.html" %}
+
+{% block title %}Privacy request{% endblock %}
+
+{% block content %}
+<h1>Privacy request</h1>
+<p>You can download a copy of your account data at any time using the data export link.</p>
+<p>Erasure requests are reviewed by the journal administrator. Scholarly records may be retained when a lawful basis requires it. This page does not erase account data automatically.</p>
+{% if open_request %}
+<p>Your request is {{ open_request.get_status_display }} and was submitted {{ open_request.created_at|date:"Y-m-d" }}.</p>
+{% else %}
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Request account erasure review</button>
+</form>
+{% endif %}
+{% endblock %}

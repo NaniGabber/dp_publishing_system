@@ -1,0 +1,48 @@
+{% extends "publications/base.html" %}
+
+{% block title %}Journal issues{% endblock %}
+
+{% block content %}
+<p class="eyebrow">Journal archive</p>
+<h1>Published issues</h1>
+<p class="lede">Browse published volumes and their articles.</p>
+
+{% if can_manage_issues %}
+    <p><a class="button-link" href="{% url 'issue_list' %}">Manage issues</a></p>
+{% endif %}
+
+<div class="published-issues">
+    {% for issue in issues %}
+        <article class="published-issue">
+            <p class="issue-meta">
+                {{ issue.volume.journal.name }} · {{ issue.volume.year }}
+            </p>
+            <h2>Volume {{ issue.volume.number }}, Issue {{ issue.number }}</h2>
+            {% if issue.publication_at %}
+                <p>Published {{ issue.publication_at|date:"F j, Y" }}</p>
+            {% elif issue.published_at %}
+                <p>Published {{ issue.published_at|date:"F j, Y" }}</p>
+            {% endif %}
+            <ol class="issue-contents">
+                {% for placement in issue.contents.all %}
+                    <li>
+                        <strong>{{ placement.submission.title }}</strong>
+                        <span>{{ placement.submission.section.name }}</span>
+                        <p>
+                            {% for author in placement.submission.authors.all %}
+                                {{ author.full_name }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                                Author information unavailable.
+                            {% endfor %}
+                        </p>
+                    </li>
+                {% empty %}
+                    <li>Article details have not been added.</li>
+                {% endfor %}
+            </ol>
+        </article>
+    {% empty %}
+        <p>No published issues are available yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

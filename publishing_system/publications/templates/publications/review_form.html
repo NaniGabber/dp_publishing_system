@@ -1,0 +1,13 @@
+{% extends "publications/base.html" %}
+
+{% block title %}Write a review{% endblock %}
+
+{% block content %}
+<h1>Write a review</h1>
+<p>Manuscript: {{ submission.title }}</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Submit review</button>
+</form>
+{% endblock %}

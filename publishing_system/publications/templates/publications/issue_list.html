@@ -1,0 +1,23 @@
+{% extends "publications/base.html" %}
+
+{% block title %}Journal issues{% endblock %}
+
+{% block content %}
+<h1>Journal issues</h1>
+<p><a href="{% url 'issue_create' %}">Create an issue</a></p>
+<ul>
+    {% for issue in issues %}
+        <li>
+            Volume {{ issue.volume.number }}, issue {{ issue.number }} —
+            {{ issue.get_status_display }}
+            <a href="{% url 'issue_contents' issue.pk %}">Contents</a>
+            {% if issue.status != "PUBLISHED" and issue.status != "ARCHIVED" %}
+                <a href="{% url 'issue_edit' issue.pk %}">Edit</a>
+                {% if can_publish %}<a href="{% url 'publish_issue' issue.pk %}">Publish</a>{% endif %}
+            {% endif %}
+        </li>
+    {% empty %}
+        <li>No issues have been created.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
