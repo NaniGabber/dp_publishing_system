@@ -1,47 +1,41 @@
+from typing import Any, cast
+
 from django import forms
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 from .models import Profile
 
+User = get_user_model()
 
-class UserRegistrationForm(UserCreationForm):
+
+class UserRegistrationForm(UserCreationForm):  # type: ignore[type-arg]
+    email = forms.EmailField(required=True)
 
     class Meta:
         model = User
-        fields = ["username", "email", "password1", "password2"]
+        fields = ["username", "email"]
 
-    def clean_email(self):
-        email = self.cleaned_data.get("email")
-        if User.objects.filter(email=email).exists():
+    def clean_email(self) -> str:
+        email = cast(str, self.cleaned_data["email"])
+        if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("An account with this email already exists!")
         return email
-    
-    def save(self, commit = True):
+
+    def save(self, commit: bool = True) -> Any:
         user = super().save(commit=False)
-        user.email = self.cleaned_data.get("email")
+        user.email = self.cleaned_data["email"]
         if commit:
             user.save()
         return user
 
 
-class UserUpdateForm(forms.ModelForm):
-    new_password = forms.CharField(required=False, widget=forms.PasswordInput)
-   
+class UserUpdateForm(forms.ModelForm):  # type: ignore[type-arg]
     class Meta:
         model = User
         fields = ["username", "email", "first_name", "last_name"]
 
-    def save(self, commit=True):
-        user = super().save(commit=False)
-        new_password = self.cleaned_data.get("new_password")
-        if new_password:
-            user.set_password(new_password)
-        if commit:
-            user.save()
-        return user
 
-
-class ProfileUpdateForm(forms.ModelForm):
+class ProfileUpdateForm(forms.ModelForm):  # type: ignore[type-arg]
     class Meta:
         model = Profile
         fields = [
@@ -53,6 +47,7 @@ class ProfileUpdateForm(forms.ModelForm):
             "location",
         ]
         widgets = {
+            "avatar": forms.FileInput(attrs={"accept": "image/*"}),
             "birth_date": forms.DateInput(attrs={"type": "date"}),
             "location": forms.TextInput(attrs={"placeholder": "City, country"}),
         }

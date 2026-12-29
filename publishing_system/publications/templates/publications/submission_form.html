@@ -1,0 +1,14 @@
+{% extends "publications/base.html" %}
+
+{% block title %}Submit a paper{% endblock %}
+
+{% block content %}
+<h1>Submit a paper</h1>
+<p>Upload a DOCX, PDF, or LaTeX ZIP file. The submission limit is 20 MB.</p>
+<p>Document properties and archive metadata are removed automatically. This does not remove names or identifying information from manuscript text, comments, or tracked changes, so check the document before uploading for double-blind review. Rewriting a PDF invalidates embedded digital signatures.</p>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Submit manuscript</button>
+</form>
+{% endblock %}

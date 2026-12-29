@@ -1,0 +1,98 @@
+{% extends "publications/base.html" %}
+
+{% block title %}{{ submission.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ submission.title }}</h1>
+<p>Status: {{ submission.get_status_display }}</p>
+<p>Section: {{ submission.section.name }}</p>
+<p>Target issue: Volume {{ submission.target_issue.volume.number }}, issue {{ submission.target_issue.number }}</p>
+<p>Abstract: {{ submission.abstract }}</p>
+
+{% if decisions %}
+<h2>Editorial decisions</h2>
+{% for decision in decisions %}
+    <article>
+        <p>{{ decision.get_outcome_display }} — {{ decision.decided_at|date:"Y-m-d H:i" }}</p>
+        {% if decision.comment %}<p>{{ decision.comment }}</p>{% endif %}
+    </article>
+{% endfor %}
+{% endif %}
+
+{% if status_history %}
+<h2>Status history</h2>
+<ul>
+    {% for event in status_history %}
+        <li>{{ event.event_type }} — {{ event.occurred_at|date:"Y-m-d H:i" }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+{% if is_author or is_editor %}
+<h2>Authors</h2>
+<ul>
+    {% for author in submission.authors.all %}
+        <li>{{ author.full_name }}{% if author.affiliation %} — {{ author.affiliation }}{% endif %}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+{% if is_reviewer %}
+<p class="notice">Reviewer view: author identities are hidden. Reviewers should report any identifying details in the file to the editor.</p>
+{% endif %}
+
+<h2>Manuscript files</h2>
+{% for revision in submission.revisions.all %}
+    <h3>Revision {{ revision.revision_number }}</h3>
+    <ul>
+        {% for file in revision.files.all %}
+            <li><a href="{% url 'submission_file_download' file.pk %}">{{ file.original_filename }}</a></li>
+        {% empty %}
+            <li>No files.</li>
+        {% endfor %}
+    </ul>
+{% endfor %}
+
+{% if review_assignment %}
+<p><a href="{% url 'review_submit' review_assignment.pk %}">Write your review</a></p>
+{% endif %}
+
+{% if is_author and submission.status == "REVISION_REQUESTED" %}
+<p><a href="{% url 'revision_submit' submission.pk %}">Upload a revised manuscript</a></p>
+{% endif %}
+
+{% if is_editor %}
+<h2>Review assignments</h2>
+<ul>
+    {% for assignment in assignments %}
+        <li>{{ assignment.reviewer_email }} — {{ assignment.get_status_display }}</li>
+    {% empty %}
+        <li>No reviewers assigned.</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+{% if can_manage_submission %}
+<p><a href="{% url 'assign_reviewer' submission.pk %}">Invite a reviewer</a></p>
+<p><a href="{% url 'editorial_decision' submission.pk %}">Record an editorial decision</a></p>
+{% endif %}
+{% if can_manage_intake %}
+<p><a href="{% url 'submission_intake_status' submission.pk %}">Update intake status</a></p>
+{% endif %}
+
+{% if reviews %}
+<h2>Submitted reviews</h2>
+{% for review in reviews %}
+    <article>
+        {% if can_read_confidential %}
+            <p>Reviewer: {{ review.assignment.reviewer_email }}</p>
+        {% endif %}
+        <p>Recommendation: {{ review.get_recommendation_display }}</p>
+        <p>Comments to authors: {{ review.comments_to_authors }}</p>
+        {% if can_read_confidential %}
+            <p>Confidential comments: {{ review.confidential_comments }}</p>
+        {% endif %}
+    </article>
+{% endfor %}
+{% endif %}
+{% endblock %}

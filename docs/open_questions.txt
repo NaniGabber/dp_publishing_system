@@ -1,0 +1,52 @@
+Open questions — journal publication system
+
+Confirmed
+- The product is a journal system, not a conference system.
+- One installation may host multiple journals; submissions, editorial roles,
+  sections, volumes, issues, and publication data are scoped to a journal.
+- Editorial roles: Associate Editor (section-scoped), Editor-in-Chief,
+  Managing Editor (journal-scoped); platform Administrator uses Django's
+  global administrator permissions.
+- Authors and reviewers are represented by User relationships, not separate
+  role accounts.
+- Review is double-blind.
+- Reviewer invitations may be sent to people without an existing account.
+- The handling editor chooses reviewers for each review round.
+- Manuscript files: DOCX, PDF, or ZIP (LaTeX package), 20 MB total per
+  submission.
+- An article may be moved between issues only before the destination issue is
+  published.
+- Exports are limited to editorial users in their journal/section scope.
+- Erasure requests should anonymize a user while preserving scholarly records
+  that must lawfully remain.
+- Use a text-only IEAS wordmark until an approved logo file is supplied.
+- Retention policies should be configurable by data category, with a start
+  event, retention period, post-expiry action, and legal-hold flag.
+- The public site integration is a read-only JSON API; the configured CORS
+  origin is https://jieas.org.
+
+Needs confirmation
+1. Article transfers are currently blocked when the destination issue is
+   published. Confirm whether transfers from a published source issue or
+   transfers after publication should ever be allowed.
+2. Retention configuration: `retention_days` is currently stored per category
+   in the database; `.env` only provides the enforcement kill-switch. Confirm
+   whether this is the intended configuration.
+3. GDPR controller identity and privacy-contact email are pending legal review.
+4. GDPR lawful bases for accounts, submissions, reviews, and correspondence
+   are pending legal review.
+5. Approved retention periods have not been supplied. They are needed for
+   accounts, rejected/withdrawn submissions, published records, reviews and
+   decisions, audit events, archived emails, and backups.
+6. Confirm whether legal_hold applies to an entire data-category policy or to
+   individual records/cases.
+7. Confirm whether legacy optional Profile fields (birth date, gender,
+   location, avatar) are required for editorial workflows and should remain.
+8. Approve backup location, encryption, operator, and schedule retention.
+   The database volume persists, but daily off-host backup is not configured.
+9. Define the accepted anonymization requirements for DOCX/PDF files. The
+   upload sanitizer removes document properties, but authors must still
+   remove identifying text, comments, and tracked changes.
+
+No automatic deletion/anonymization should run until the retention schedule,
+controller details, and lawful bases have been approved.

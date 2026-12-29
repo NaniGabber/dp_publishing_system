@@ -1,0 +1,13 @@
+{% extends "publications/base.html" %}
+
+{% block title %}Invite a reviewer{% endblock %}
+
+{% block content %}
+<h1>Invite a reviewer</h1>
+<p>Submission: {{ submission.title }}</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Send invitation</button>
+</form>
+{% endblock %}

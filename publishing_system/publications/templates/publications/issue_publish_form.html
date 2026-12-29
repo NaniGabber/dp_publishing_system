@@ -1,0 +1,13 @@
+{% extends "publications/base.html" %}
+
+{% block title %}Publish issue{% endblock %}
+
+{% block content %}
+<h1>Publish issue</h1>
+<p>Volume {{ issue.volume.number }}, issue {{ issue.number }}</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Publish issue</button>
+</form>
+{% endblock %}

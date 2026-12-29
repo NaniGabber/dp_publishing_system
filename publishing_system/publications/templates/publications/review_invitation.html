@@ -1,0 +1,14 @@
+{% extends "publications/base.html" %}
+
+{% block title %}Review invitation{% endblock %}
+
+{% block content %}
+<h1>Review invitation</h1>
+<p>You have been invited to review a manuscript for {{ assignment.revision.submission.journal.name }}.</p>
+<p>Due: {{ assignment.due_at|date:"Y-m-d H:i" }}</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" name="decision" value="accept">Accept invitation</button>
+    <button type="submit" name="decision" value="decline">Decline invitation</button>
+</form>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "publications/base.html" %}
+
+{% block title %}Submissions{% endblock %}
+
+{% block content %}
+<p class="eyebrow">Editorial workspace</p>
+<h1>Submissions</h1>
+<p class="lede">Review manuscripts, follow their progress, and continue your editorial work.</p>
+<form method="get" class="filters">
+    {{ form.as_p }}
+    <button type="submit">Search</button>
+    {% if can_export %}<a href="{% url 'submission_export' %}">Export CSV</a>{% endif %}
+</form>
+<ul class="submission-list">
+    {% for submission in page %}
+        <li>
+            <a href="{% url 'submission_detail' submission.pk %}">{{ submission.title }}</a>
+            <span>{{ submission.get_status_display }} · {{ submission.section.name }}</span>
+        </li>
+    {% empty %}
+        <li>No submissions found.</li>
+    {% endfor %}
+</ul>
+{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+{% endblock %}

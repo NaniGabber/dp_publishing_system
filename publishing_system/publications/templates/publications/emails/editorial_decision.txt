@@ -1,0 +1,8 @@
+The editorial decision for your submission to {{ journal.name }} is:
+{{ decision.get_outcome_display }}
+
+{% if decision.comment %}Editor comments:
+{{ decision.comment }}
+{% endif %}
+Please sign in to the journal portal to view the decision and any available
+reviewer comments.

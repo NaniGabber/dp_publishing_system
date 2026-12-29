@@ -1,0 +1,13 @@
+{% extends "publications/base.html" %}
+
+{% block title %}Editorial decision{% endblock %}
+
+{% block content %}
+<h1>Editorial decision</h1>
+<p>Submission: {{ submission.title }}</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save decision</button>
+</form>
+{% endblock %}

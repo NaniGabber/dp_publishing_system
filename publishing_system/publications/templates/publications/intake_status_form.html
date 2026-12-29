@@ -1,0 +1,13 @@
+{% extends "publications/base.html" %}
+
+{% block title %}Update intake status{% endblock %}
+
+{% block content %}
+<h1>Update intake status</h1>
+<p>{{ submission.title }}</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save status</button>
+</form>
+{% endblock %}

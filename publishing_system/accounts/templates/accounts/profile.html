@@ -1,0 +1,40 @@
+{% extends "registration/base.html" %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<p class="eyebrow">Account settings</p>
+<h1>Profile</h1>
+<p class="lede">Update the details associated with your journal account.</p>
+<section class="profile-card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ u_form.as_p }}
+        {{ p_form.non_field_errors }}
+        {% for field in p_form %}
+            {% if field.name == "avatar" %}
+                <div class="profile-photo-field">
+                    {% if avatar_url %}
+                        <img class="profile-avatar" src="{{ avatar_url }}" alt="Current profile photo">
+                    {% else %}
+                        <p class="profile-photo-empty">No profile photo uploaded yet.</p>
+                    {% endif %}
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                </div>
+            {% else %}
+                <p>
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                </p>
+            {% endif %}
+        {% endfor %}
+        <button type="submit">Save profile</button>
+    </form>
+</section>
+<p><a href="{% url 'password_change' %}">Change your password</a></p>
+{% endblock %}

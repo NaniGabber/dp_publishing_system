@@ -1,10 +1,15 @@
-## Що зроблено
--
-## Навіщо
--
-## Як перевірити
-1.
-## Чек-лист автора
-- [ ] ruff check і ruff format пройдені
-- [ ] коміти атомарні, повідомлення осмислені
-- [ ] секрети й тимчасові файли не потрапили в діф
+## Summary
+
+- <!-- Briefly describe the change and its impact. -->
+
+## How to Test
+
+<!-- List any manual setup or actions needed before running checks. -->
+
+```bash
+docker compose exec web python manage.py check
+docker compose exec web python manage.py test
+docker compose exec web pre-commit run --all-files
+```
+
+<!-- State the expected results and any checks that were not run. -->
