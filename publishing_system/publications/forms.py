@@ -248,7 +248,7 @@ class IssuePublicationForm(forms.Form):
 
 def reviewer_for_email(email: str) -> User | None:
     user_model = get_user_model()
-    return cast(User | None, user_model.objects.filter(email__iexact=email).first())
+    return user_model.objects.filter(email__iexact=email).first()
 
 
 class SubmissionSearchForm(forms.Form):

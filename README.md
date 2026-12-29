@@ -75,7 +75,7 @@ docker compose exec web python manage.py test
 ```
 
 Development tooling is declared in the optional `dev` dependency group. With
-Python 3.10 or later installed, set it up from the repository root:
+Python 3.12 or later installed, set it up from the repository root:
 
 ```shell
 python -m pip install ".[dev]"

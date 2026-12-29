@@ -4,7 +4,7 @@ import logging
 import smtplib
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Mapping, cast
+from typing import Any, Mapping
 
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import UploadedFile
@@ -44,15 +44,12 @@ def record_event(
     submission: Submission | None = None,
     details: dict[str, Any] | None = None,
 ) -> AuditEvent:
-    return cast(
-        AuditEvent,
-        AuditEvent.objects.create(
-            journal=journal,
-            actor=actor,
-            submission=submission,
-            event_type=event_type,
-            details=details or {},
-        ),
+    return AuditEvent.objects.create(
+        journal=journal,
+        actor=actor,
+        submission=submission,
+        event_type=event_type,
+        details=details or {},
     )
 
 
@@ -117,17 +114,14 @@ def send_journal_email(
     submission: Submission | None = None,
     sent_by: User | None = None,
 ) -> OutboundEmail:
-    archived_email = cast(
-        OutboundEmail,
-        OutboundEmail.objects.create(
-            journal=journal,
-            submission=submission,
-            recipient_email=recipient_email,
-            subject=subject,
-            body=body,
-            template_name=template_name,
-            sent_by=sent_by,
-        ),
+    archived_email = OutboundEmail.objects.create(
+        journal=journal,
+        submission=submission,
+        recipient_email=recipient_email,
+        subject=subject,
+        body=body,
+        template_name=template_name,
+        sent_by=sent_by,
     )
     try:
         sent_count = send_mail(
@@ -158,17 +152,14 @@ def send_journal_email(
 def create_submission(*, user: User, cleaned_data: Mapping[str, Any]) -> Submission:
     issue = cleaned_data["issue"]
     section = cleaned_data["section"]
-    submission = cast(
-        Submission,
-        Submission.objects.create(
-            target_issue=issue,
-            section=section,
-            submitted_by=user,
-            title=cleaned_data["title"],
-            abstract=cleaned_data["abstract"],
-            status=str(Submission.Status.SUBMITTED),
-            submitted_at=timezone.now(),
-        ),
+    submission = Submission.objects.create(
+        target_issue=issue,
+        section=section,
+        submitted_by=user,
+        title=cleaned_data["title"],
+        abstract=cleaned_data["abstract"],
+        status=str(Submission.Status.SUBMITTED),
+        submitted_at=timezone.now(),
     )
     author_name = (
         " ".join(part for part in (user.first_name, user.last_name) if part)
@@ -238,16 +229,13 @@ def submit_revision(
         raise ValidationError("Only a submission author can upload a revision.")
 
     latest = submission.revisions.order_by("-revision_number").first()
-    revision = cast(
-        SubmissionRevision,
-        SubmissionRevision.objects.create(
-            submission=submission,
-            revision_number=(latest.revision_number + 1 if latest else 1),
-            submitted_by=submitted_by,
-            status=str(SubmissionRevision.Status.SUBMITTED),
-            response_to_reviewers=response_to_reviewers,
-            submitted_at=timezone.now(),
-        ),
+    revision = SubmissionRevision.objects.create(
+        submission=submission,
+        revision_number=(latest.revision_number + 1 if latest else 1),
+        submitted_by=submitted_by,
+        status=str(SubmissionRevision.Status.SUBMITTED),
+        response_to_reviewers=response_to_reviewers,
+        submitted_at=timezone.now(),
     )
     add_submission_file(
         revision_id=revision.pk,
@@ -405,16 +393,13 @@ def decide_submission(
     if revision is None:
         raise ValidationError("A submission needs a revision before a decision.")
     previous = revision.editorial_decisions.order_by("-decision_number").first()
-    decision = cast(
-        EditorialDecision,
-        EditorialDecision.objects.create(
-            revision=revision,
-            decision_number=(previous.decision_number + 1 if previous else 1),
-            outcome=outcome,
-            decided_by=decided_by,
-            comment=comment,
-            supersedes=previous,
-        ),
+    decision = EditorialDecision.objects.create(
+        revision=revision,
+        decision_number=(previous.decision_number + 1 if previous else 1),
+        outcome=outcome,
+        decided_by=decided_by,
+        comment=comment,
+        supersedes=previous,
     )
     status_by_outcome = {
         str(EditorialDecision.Outcome.ACCEPT): str(Submission.Status.ACCEPTED),
@@ -509,11 +494,13 @@ def move_submission_to_issue(
     if destination.volume.journal_id != submission.journal.id:
         raise ValidationError("The issue and submission must belong to one journal.")
 
-    current_placement = cast(
-        IssueArticle | None,
+    current_placement = (
         IssueArticle.objects.select_for_update()
-        .filter(submission=submission, removed_at__isnull=True)
-        .first(),
+        .filter(
+            submission=submission,
+            removed_at__isnull=True,
+        )
+        .first()
     )
     if current_placement and current_placement.issue.status == str(
         Issue.Status.PUBLISHED

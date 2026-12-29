@@ -176,7 +176,11 @@ STATIC_URL = "/static/"
 
 # Email
 # Use the console backend locally; production backends can be configured by environment.
-EMAIL_BACKEND = config(
-    "EMAIL_BACKEND",
-    default="django.core.mail.backends.console.EmailBackend",
-)
+MAILERS = {
+    "default": {
+        "BACKEND": config(
+            "EMAIL_BACKEND",
+            default="django.core.mail.backends.console.EmailBackend",
+        ),
+    },
+}

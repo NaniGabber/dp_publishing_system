@@ -1,7 +1,6 @@
 from django.contrib.auth.models import AnonymousUser, User
 from django.db.models import Q
 from django.db.models.query import QuerySet
-from typing import cast
 
 from .models import (
     EditorialMembership,
@@ -18,12 +17,12 @@ UserLike = User | AnonymousUser
 def has_editorial_role(
     user: UserLike,
     journal: Journal,
-    roles: tuple[tuple[str, str], ...],
+    roles: tuple[EditorialMembership.Role, ...],
     section: JournalSection | None = None,
 ) -> bool:
-    if not getattr(user, "is_authenticated", False):
+    if not isinstance(user, User) or not user.is_authenticated:
         return False
-    if getattr(user, "is_superuser", False):
+    if user.is_superuser:
         return True
 
     memberships = EditorialMembership.objects.filter(
@@ -95,10 +94,10 @@ def can_view_confidential_review(user: UserLike, submission: Submission) -> bool
 
 
 def accessible_submissions(user: UserLike) -> QuerySet[Submission]:
-    if not getattr(user, "is_authenticated", False):
-        return cast(QuerySet[Submission], Submission.objects.none())
-    if getattr(user, "is_superuser", False):
-        return cast(QuerySet[Submission], Submission.objects.all())
+    if not isinstance(user, User) or not user.is_authenticated:
+        return Submission.objects.none()
+    if user.is_superuser:
+        return Submission.objects.all()
 
     visible = Q(submitted_by=user) | Q(authors__user=user)
     visible |= Q(
@@ -122,14 +121,14 @@ def accessible_submissions(user: UserLike) -> QuerySet[Submission]:
         section__editorial_memberships__is_active=True,
         section__editorial_memberships__role=EditorialMembership.Role.ASSOCIATE_EDITOR,
     )
-    return cast(QuerySet[Submission], Submission.objects.filter(visible).distinct())
+    return Submission.objects.filter(visible).distinct()
 
 
 def editorial_submissions(user: UserLike) -> QuerySet[Submission]:
-    if not getattr(user, "is_authenticated", False):
-        return cast(QuerySet[Submission], Submission.objects.none())
-    if getattr(user, "is_superuser", False):
-        return cast(QuerySet[Submission], Submission.objects.all())
+    if not isinstance(user, User) or not user.is_authenticated:
+        return Submission.objects.none()
+    if user.is_superuser:
+        return Submission.objects.all()
 
     editorial_scope = Q(
         target_issue__volume__journal__editorial_memberships__user=user,
@@ -144,10 +143,7 @@ def editorial_submissions(user: UserLike) -> QuerySet[Submission]:
         section__editorial_memberships__is_active=True,
         section__editorial_memberships__role=EditorialMembership.Role.ASSOCIATE_EDITOR,
     )
-    return cast(
-        QuerySet[Submission],
-        Submission.objects.filter(editorial_scope).distinct(),
-    )
+    return Submission.objects.filter(editorial_scope).distinct()
 
 
 def can_view_submission(user: UserLike, submission: Submission) -> bool:

@@ -177,7 +177,7 @@ class JournalHttpWorkflowTests(TestCase):
         self.assertEqual(submission.authors.count(), 3)
         self.assertEqual(submission.keywords.count(), 2)
         self.assertEqual(submission.revisions.count(), 1)
-        file_record = submission.revisions.first().files.get()
+        file_record = submission.revisions.get().files.get()
         self.assertTrue(file_record.file.storage.exists(file_record.file.name))
         self.assertTrue(
             submission.audit_events.filter(event_type="submission.created").exists()
